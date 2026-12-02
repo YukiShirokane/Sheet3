@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ฝึกปฏิบัติ JavaScript DOM ชุดที่ 2</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+    h2 { margin-top: 0; font-size: 1.25rem; }
+    textarea, input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      box-sizing: border-box;
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+    button {
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    button:disabled {
+      background-color: #94a3b8;
+      cursor: not-allowed;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+    .counter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0;
+    }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .btn-delete {
+      background-color: #ef4444;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+    }
+    .total-box {
+      font-size: 1.1rem;
+      font-weight: bold;
+      text-align: right;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ภารกิจที่ 3: กล่องรีวิวสินค้านับตัวอักษรแบบเรียลไทม์ -->
+  <div class="card">
+    <h2>ภารกิจที่ 3: กล่องรีวิวสินค้า (Live Character Counter)</h2>
+    <textarea id="reviewInput" rows="3" maxlength="100" placeholder="พิมพ์รีวิวสินค้าที่นี่ (อย่างน้อย 10 ตัวอักษร)..."></textarea>
+    <div class="counter-row">
+      <p id="charCount" style="margin: 0;">0 / 100</p>
+      <button id="submitBtn" disabled>ส่งรีวิว</button>
+    </div>
+  </div>
+
+  <!-- ภารกิจที่ 4: ระบบบันทึกรายการสั่งซื้อขนาดเล็ก -->
+  <div class="card">
+    <h2>ภารกิจที่ 4: ระบบบันทึกรายการสั่งซื้อ (Mini Order Cart)</h2>
+    <div class="row">
+      <input type="text" id="itemName" placeholder="ชื่อสินค้า">
+      <input type="number" id="itemPrice" placeholder="ราคา (บาท)" min="1">
+    </div>
+    <button id="addBtn" style="width: 100%;">เพิ่มรายการ</button>
+
+    <ul id="orderList"></ul>
+
+    <div class="total-box">
+      ยอดรวมทั้งหมด: <span id="totalAmount">0</span> บาท
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // ภารกิจที่ 3: Live Character Counter
+    // ==========================================
+    const reviewInput = document.querySelector("#reviewInput");
+    const charCount = document.querySelector("#charCount");
+    const submitBtn = document.querySelector("#submitBtn");
+
+    reviewInput.addEventListener("input", () => {
+      const length = reviewInput.value.length;
+      charCount.textContent = `${length} / 100`;
+
+      // เปลี่ยนสีเป็นสีแดงเมื่อพิมพ์เกิน 80 ตัวอักษร
+      charCount.style.color = length > 80 ? "#dc2626" : "#1e293b";
+
+      // เปิดปุ่มส่งรีวิวเมื่อพิมพ์ตั้งแต่ 10 ตัวอักษรขึ้นไป
+      submitBtn.disabled = length < 10;
+    });
+
+    submitBtn.addEventListener("click", () => {
+      alert(`ส่งรีวิวสำเร็จ:\n"${reviewInput.value}"`);
+      reviewInput.value = "";
+      charCount.textContent = "0 / 100";
+      charCount.style.color = "#1e293b";
+      submitBtn.disabled = true;
+    });
+
+    // ==========================================
+    // ภารกิจที่ 4: Mini Order Cart
+    // ==========================================
+    const itemNameInput = document.querySelector("#itemName");
+    const itemPriceInput = document.querySelector("#itemPrice");
+    const addBtn = document.querySelector("#addBtn");
+    const orderList = document.querySelector("#orderList");
+    const totalAmount = document.querySelector("#totalAmount");
+
+    let cart = [];
+
+    function renderCart() {
+      orderList.innerHTML = "";
+      let sum = 0;
+
+      cart.forEach((item, index) => {
+        sum += item.price;
+
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <span>${item.name} - <strong>${item.price.toLocaleString()}</strong> บาท</span>
+          <button class="btn-delete" onclick="removeItem(${index})">ลบ</button>
+        `;
+        orderList.appendChild(li);
+      });
+
+      totalAmount.textContent = sum.toLocaleString();
+    }
+
+    function removeItem(index) {
+      cart.splice(index, 1);
+      renderCart();
+    }
+
+    addBtn.addEventListener("click", () => {
+      const name = itemNameInput.value.trim();
+      const price = Number(itemPriceInput.value);
+
+      if (!name || price <= 0) {
+        alert("กรุณากรอกชื่อสินค้าและราคาที่มากกว่า 0 บาท");
+        return;
+      }
+
+      cart.push({ name, price });
+      renderCart();
+
+      // ล้างค่าในช่องกรอก
+      itemNameInput.value = "";
+      itemPriceInput.value = "";
+      itemNameInput.focus();
+    });
+  </script>
+</body>
+</html>
